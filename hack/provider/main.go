@@ -24,12 +24,20 @@ func main() {
 		return
 	}
 
+	// Get repository from environment variable, default to upstream
+	repo := os.Getenv("PROVIDER_REPO")
+	if repo == "" {
+		repo = "loft-sh/devpod-provider-azure"
+	}
+
 	content, err := os.ReadFile("./hack/provider/provider.yaml")
 	if err != nil {
 		panic(err)
 	}
 
 	replaced := strings.Replace(string(content), "##VERSION##", os.Args[1], -1)
+	replaced = strings.Replace(replaced, "##REPO##", repo, -1)
+
 	for k, v := range checksumMap {
 		checksum, err := File(k)
 		if err != nil {
